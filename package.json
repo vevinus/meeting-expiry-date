@@ -1,0 +1,1 @@
+{"description":"회의 유통기한 — every recurring meeting gets an expiry date. Prove it deserves to live, or it disappears.","engines":{"node":">=18"},"name":"meeting-expiry-date","private":true,"scripts":{"build":"node scripts/build.mjs","dev":"node scripts/serve.mjs","test":"node --test test/*.test.mjs"},"type":"module","version":"0.1.0"}

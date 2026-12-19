@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>회의 유통기한 — Meeting Expiry Date</title>
+<meta name="description" content="Every recurring meeting gets an expiry date. Prove it deserves to live, or it disappears — and the saved hours are counted." />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="stamp" aria-hidden="true">유통<br />기한</div>
+    <div>
+      <h1 data-i18n="title">회의 유통기한</h1>
+      <p class="tagline" data-i18n="tagline">모든 반복 회의에 유통기한을 붙입니다. 계속할 이유를 증명 못 하면, 자동으로 사라집니다.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="langToggle" class="ghost" type="button">EN</button>
+    <button id="resetDemo" class="ghost" type="button" data-i18n="reset">데모 초기화</button>
+  </div>
+</header>
+
+<section class="stats" aria-label="stats">
+  <div class="stat danger">
+    <span class="stat-num" id="statAtRisk">0</span>
+    <span class="stat-label" data-i18n="statAtRisk">시간/년 — 지금 회의들이 먹는 시간</span>
+  </div>
+  <div class="stat good">
+    <span class="stat-num" id="statSaved">0</span>
+    <span class="stat-label" data-i18n="statSaved">시간/년 — 되찾은 시간</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="statWorkdays">0</span>
+    <span class="stat-label" data-i18n="statWorkdays">근무일 — 되찾은 시간 환산</span>
+  </div>
+  <div class="stat warn">
+    <span class="stat-num" id="statCritical">0</span>
+    <span class="stat-label" data-i18n="statCritical">개 — 3일 안에 만료되는 회의</span>
+  </div>
+</section>
+
+<main class="layout">
+  <section class="board">
+    <div class="board-head">
+      <h2 data-i18n="boardTitle">유통기한이 붙은 회의들</h2>
+      <div class="time-tools">
+        <span id="clockLabel" class="clock"></span>
+        <button id="advanceTime" class="ghost small" type="button" data-i18n="advance">⏩ 데모: 7일 앞당기기</button>
+      </div>
+    </div>
+    <div id="meetingList" class="meeting-list"></div>
+    <p id="emptyBoard" class="empty" hidden data-i18n="emptyBoard">살아남은 회의가 없습니다. 전부 만료됐거나 폐지됐어요. 🎉</p>
+
+    <h2 class="graveyard-title" data-i18n="graveyardTitle">🪦 회의 묘지 — 사라진 회의와 되찾은 시간</h2>
+    <div id="graveyard" class="graveyard"></div>
+    <p id="emptyGraveyard" class="empty" data-i18n="emptyGraveyard">아직 사라진 회의가 없습니다. 첫 만료를 기다리는 중…</p>
+  </section>
+
+  <aside class="panel">
+    <h2 data-i18n="addTitle">새 회의에 유통기한 붙이기</h2>
+    <form id="addForm">
+      <label><span data-i18n="fName">회의 이름</span>
+        <input name="name" required maxlength="60" placeholder="주간 싱크" /></label>
+      <div class="row">
+        <label><span data-i18n="fAttendees">참석자 수</span>
+          <input name="attendees" type="number" min="2" max="200" value="6" required /></label>
+        <label><span data-i18n="fDuration">길이(분)</span>
+          <input name="durationMin" type="number" min="5" max="480" step="5" value="60" required /></label>
+      </div>
+      <div class="row">
+        <label><span data-i18n="fFreq">주기</span>
+          <select name="frequency">
+            <option value="weekly" data-i18n="freqWeekly">매주</option>
+            <option value="biweekly" data-i18n="freqBiweekly">격주</option>
+            <option value="monthly" data-i18n="freqMonthly">매월</option>
+          </select></label>
+        <label><span data-i18n="fShelf">유통기한(일)</span>
+          <input name="shelfDays" type="number" min="1" max="365" value="30" required /></label>
+      </div>
+      <p class="cost-preview" id="costPreview"></p>
+      <button class="primary" type="submit" data-i18n="addBtn">유통기한 붙여서 등록</button>
+    </form>
+
+    <div class="how">
+      <h3 data-i18n="howTitle">규칙은 단순합니다</h3>
+      <ol>
+        <li data-i18n="how1">모든 반복 회의는 유통기한을 갖고 태어납니다.</li>
+        <li data-i18n="how2">만료 전에 참석자가 투표합니다: 유지 / 축소 / 비동기 전환 / 폐지.</li>
+        <li data-i18n="how3">살아남으려면 찬성이 반대보다 많고, 계속할 이유를 글로 증명해야 합니다. 동점이면 사라집니다.</li>
+        <li data-i18n="how4">아무도 신경 쓰지 않으면 만료일에 자동으로 삭제되고, 절약된 시간이 숫자로 남습니다.</li>
+      </ol>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span data-i18n="footer">회의 유통기한 · AWS Amplify Your Ideas 출품작 · 로그인 없이 바로 눌러볼 수 있는 데모입니다. 데이터는 이 브라우저에만 저장됩니다.</span>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
